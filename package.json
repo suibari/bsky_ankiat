@@ -15,7 +15,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p functions",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
-		"pages:dev": "vite build && wrangler pages dev build --compatibility-date 2026-11-01 --ip 127.0.0.1"
+		"pages:dev": "vite build && wrangler pages dev build --compatibility-date 2026-11-20 --ip 127.0.0.1"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "5.20261103.1",
@@ -24,12 +24,13 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/canvas-confetti": "^1.9.0",
 		"jsdom": "^31.0.1",
+		"miniflare": "5.20261129.0-beta",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.8",
 		"vitest": "^5.1.1",
-		"wrangler": "4.156.2"
+		"wrangler": "4.170.0"
 	},
 	"dependencies": {
 		"@atproto/api": "^0.32.2",
