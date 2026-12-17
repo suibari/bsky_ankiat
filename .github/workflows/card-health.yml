@@ -1,0 +1,24 @@
+name: デッキのリンクのカードの監視
+
+# 本番で、公開デッキのリンクのカード（OGP）が、共通の og.png に落ちずに
+# デッキの画像になっているかを確かめる（scripts/check-cards.mjs）。失敗したらこのワークフローが落ちる
+on:
+  schedule:
+    - cron: '41 0 * * *' # 毎日 9:41 (JST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node scripts/check-cards.mjs

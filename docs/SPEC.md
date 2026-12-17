@@ -216,13 +216,15 @@ AT Protocol 上で動作する暗記学習アプリ。デッキ・回答履歴�
 
 - **`/deck/{did}/{rkey}`**（`functions/deck/[did]/[rkey].ts`）: 静的な `index.html` を取得し、`<title>`・`description`・`og:title`・`og:description`・`og:url`・`og:image` をデッキのものに書き換えて返す。
   - タイトルは「{デッキ名} | AnkiAt」。説明はデッキの説明（160 文字まで）。なければ「@{handle} さんの暗記カードのデッキ（N 枚）。ログインしなくても AnkiAt ですぐに学習できます。」（デッキが日本語を含まなければ英語）。
-  - デッキの情報は 10 分キャッシュする（Cache API）。3 秒以内に取れない・デッキがないときは、元の HTML をそのまま返す。
+  - デッキの情報は 10 分キャッシュする（Cache API。取れたときだけ。取れなかったことは覚えない）。3 秒以内に取れない・デッキがない・取得に失敗したときは、元の HTML をそのまま返す（`cache-control: no-store`、理由をログに出す）。
 - **`/og/deck/{did}/{rkey}.png?v={updatedAt}`**（`functions/og/deck/[did]/[rkey].ts`）: 1200×630 の画像を生成する（satori + resvg の WebAssembly 版 `@cf-wasm/*`）。
   - 内容: AnkiAt のロゴ、デッキ名、作者のアバターとハンドル、カード枚数、最初のカードの表面、「ログインなしで、すぐに学習できます」、ホスト名。
   - 日本語フォント（Noto Sans JP）は、Google Fonts から使う文字だけのサブセットを取得する（フォント全体は Functions に同梱できないため）。絵文字は除く。
   - アバターは Bluesky の公開 AppView から取得する（satori が webp を読めないため JPEG で取得）。
-  - `v` にデッキの更新日時を入れるので、デッキを編集すると画像の URL も変わる。生成した画像は 1 日キャッシュする。生成に失敗したら共通の `og.png` にリダイレクトする。
+  - `v` にデッキの更新日時を入れるので、デッキを編集すると画像の URL も変わる。生成した画像は 1 日キャッシュする。生成に失敗したら共通の `og.png` にリダイレクトする（302、`cache-control: no-store`、理由をログに出す）。
+- 共通の OGP に戻すときは、黙って戻さない（2026-12-17 追加）。`[ankiat] og page|image fallback: {パス}: {理由}` をログに出す（パスとエラーの要約だけ）。
 - ローカルでの確認: `pnpm pages:dev`（ビルドしてから `wrangler pages dev`）。Functions の型チェックは `pnpm check` に含める。
+- テストと監視（2026-12-17 追加）: Functions を本番と同じ互換日付の workerd（Miniflare）で動かすテストを `pnpm test` に含め、PR と main への push で CI が回す。本番の公開デッキのカードを毎日点検する（`scripts/check-cards.mjs`、`.github/workflows/card-health.yml`）。
 
 #### デッキのシェア
 - デッキ詳細に「シェア」を置く（`listed: false` の他人のデッキには出さない）。未ログインでも使える。

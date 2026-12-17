@@ -38,7 +38,9 @@ async function getRecord<T>(f: Fetch, pds: string, repo: string, collection: str
 	url.searchParams.set('collection', collection);
 	url.searchParams.set('rkey', rkey);
 	const res = await f(url);
-	if (!res.ok) return undefined;
+	// レコードがない（PDS は 400 RecordNotFound を返す）ときだけ undefined。PDS の障害は例外にして、呼び出し側でログに残す
+	if (res.status === 400 || res.status === 404) return undefined;
+	if (!res.ok) throw new Error(`getRecord ${collection}: HTTP ${res.status}`);
 	return ((await res.json()) as { value: T }).value;
 }
 
