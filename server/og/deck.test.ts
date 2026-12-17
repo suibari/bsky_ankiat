@@ -55,4 +55,15 @@ describe('fetchDeckSummary', () => {
 		});
 		expect(await fetchDeckSummary(DID, '3k2abc', f)).toBeUndefined();
 	});
+
+	it('PDS の障害（5xx）は「デッキがない」と区別して例外にする（呼び出し側がログに残す）', async () => {
+		const plc = {
+			service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: 'https://pds.test' }]
+		};
+		const f = (async (input: RequestInfo | URL) =>
+			String(input).startsWith('https://plc.directory/')
+				? new Response(JSON.stringify(plc), { status: 200 })
+				: new Response('upstream', { status: 502 })) as typeof fetch;
+		await expect(fetchDeckSummary(DID, '3k2abc', f)).rejects.toThrow('HTTP 502');
+	});
 });
